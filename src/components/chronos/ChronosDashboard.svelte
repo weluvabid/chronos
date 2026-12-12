@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import * as Dialog from '@weluvabid/iris/components/ui/dialog';
   import * as ScrollArea from '@weluvabid/iris/components/ui/scroll-area';
-  import LivePerformanceDock from './LivePerformanceDock.svelte';
+  import LivePerformanceHud from './LivePerformanceHud.svelte';
   import { ChronosWorkerClient } from '@lib/chronos/worker/client.ts';
   import { CanvasMatrixRenderer } from '@lib/chronos/dashboard/canvas-matrix-renderer.ts';
   import { VisibleWindowController } from '@lib/chronos/dashboard/visible-window.ts';
@@ -433,7 +433,7 @@
     {/if}
   </ScrollArea.Root>
 
-  <LivePerformanceDock {fps} {renderMs} {workerMs} {visibleTimers} {frameSamples} />
+  <LivePerformanceHud {fps} {renderMs} {workerMs} {visibleTimers} {frameSamples} />
 
   <Dialog.Root
     open={selectedHandle !== null}

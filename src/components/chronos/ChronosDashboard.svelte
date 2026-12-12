@@ -111,6 +111,12 @@
   }
 
   function handlePointerMove(event: PointerEvent): void {
+    if (event.pointerType === 'touch') {
+      handlePointerLeave();
+
+      return;
+    }
+
     const next = renderer?.hitTest(event.clientX, event.clientY) ?? null;
 
     if (next !== hoveredHandle) {
@@ -125,11 +131,21 @@
   }
 
   function handlePointerLeave(): void {
+    if (hoveredHandle === null) {
+      if (canvasElement) {
+        canvasElement.style.cursor = 'default';
+      }
+
+      return;
+    }
+
     hoveredHandle = null;
 
     if (canvasElement) {
       canvasElement.style.cursor = 'default';
     }
+
+    scheduleDraw();
   }
 
   function handleCanvasClick(event: MouseEvent): void {
@@ -427,6 +443,7 @@
           tabindex="-1"
           onpointermove={handlePointerMove}
           onpointerleave={handlePointerLeave}
+          onpointercancel={handlePointerLeave}
           onclick={handleCanvasClick}
         ></canvas>
       </div>

@@ -27,6 +27,48 @@ interface CanvasPalette {
   readonly degraded: string;
 }
 
+function drawSkeletonCard(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  palette: CanvasPalette,
+): void {
+  context.fillStyle = palette.card;
+  context.strokeStyle = palette.border;
+  context.lineWidth = 1;
+
+  context.beginPath();
+  context.roundRect(x, y, width, MATRIX_CELL_HEIGHT, 10);
+  context.fill();
+  context.stroke();
+
+  context.fillStyle = palette.muted;
+  context.globalAlpha = 0.22;
+
+  const drawBar = (barX: number, barY: number, barWidth: number, barHeight: number) => {
+    if (barWidth <= 0) {
+      return;
+    }
+
+    context.beginPath();
+    context.roundRect(barX, barY, barWidth, barHeight, Math.min(4, barHeight / 2));
+    context.fill();
+  };
+
+  drawBar(x + 14, y + 17, Math.min(76, width * 0.28), 9);
+  drawBar(x + 14, y + 43, Math.max(0, Math.min(width - 28, width * 0.68)), 12);
+  drawBar(x + 14, y + 82, Math.max(0, Math.min(width - 28, width * 0.7)), 25);
+  drawBar(x + 14, y + 116, Math.min(72, width * 0.3), 7);
+
+  context.beginPath();
+  context.arc(x + 18, y + 145, 3.5, 0, Math.PI * 2);
+  context.fill();
+  drawBar(x + 28, y + 141, Math.min(52, width * 0.22), 8);
+
+  context.globalAlpha = 1;
+}
+
 export interface CanvasMatrixRendererOptions {
   readonly getCanvas: () => HTMLCanvasElement | null;
   readonly getScroller: () => HTMLElement | null;
@@ -214,13 +256,17 @@ export class CanvasMatrixRenderer {
 
         const recordIndex = firstRecordIndex + column;
 
+        const x = HORIZONTAL_INSET + column * (cardWidth + MATRIX_CELL_GAP);
+
         if (recordIndex < 0 || recordIndex >= records.length) {
+          drawSkeletonCard(context, x, rowY, cardWidth, palette);
           continue;
         }
 
         const record = records[recordIndex];
 
         if (record === undefined) {
+          drawSkeletonCard(context, x, rowY, cardWidth, palette);
           continue;
         }
 
@@ -232,7 +278,6 @@ export class CanvasMatrixRenderer {
 
         visibleTimers += 1;
 
-        const x = HORIZONTAL_INSET + column * (cardWidth + MATRIX_CELL_GAP);
         const elapsed = Math.max(0, now - record.startedAt);
         const isSelected = selected === handle;
         const isHovered = hovered === handle;
